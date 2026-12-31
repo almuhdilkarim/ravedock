@@ -1,2 +1,2 @@
-# wayblue
-Waybar configuration files and scripts
+# Ravebars
+Ravens Operating System panel build on quickshell engine.
