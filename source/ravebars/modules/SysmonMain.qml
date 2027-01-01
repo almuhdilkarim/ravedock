@@ -5,7 +5,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    height: 24
+    height: 32
     width: statsRow.implicitWidth + 16
     radius: 6
     color: "#313244"
@@ -121,34 +121,34 @@ Rectangle {
     Row {
         id: statsRow
         anchors.centerIn: parent
-        spacing: 12
+        spacing: 16
 
         Text {
-            text: `    ${root.netSpeed}`
+            text: `${root.netSpeed}`
             color: "#89dceb"
             font.pixelSize: 12
             font.bold: true
         }
 
         Text {
-            text: `  ${root.cpuUsage}%`
+            text: `   ${root.cpuUsage}%`
             color: root.cpuUsage > 80 ? "#f38ba8" : "#89b4fa"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
             text: `  ${root.cpuTemp}°C`
             color: root.cpuTemp > 80 ? "#f38ba8" : "#fab387"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
-            text: `  ${root.ramUsage}%`
+            text: `    ${root.ramUsage}%`
             color: root.ramUsage > 85 ? "#f38ba8" : "#cba6f7"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
@@ -174,11 +174,11 @@ Rectangle {
                     else              icon = "\udb80\udc83"; //    Alert < 20%
                 }
 
-                return `${icon}  ${p}%`;
+                return `${icon}   ${p}%`;
             }
             color: root.batCharging ? "#a6e3a1" : (root.batPercent <= 20 ? "#f38ba8" : "#f9e2af")
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
     }
 }

@@ -6,7 +6,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    height: 24
+    height: 32
     width: triggerRow.implicitWidth + 16
     radius: 6
     color: menuOpen ? "#45475a" : "#313244"
@@ -73,32 +73,32 @@ Rectangle {
         spacing: 10
 
         Text {
-            text: root.isMuted ? "\udb81\udf5f" : `\udb81\udd7e ${root.volPercent}%`
+            text: root.isMuted ? "\udb81\udf5f" : `\udb81\udd7e   ${root.volPercent}%`
             color: root.isMuted ? "#f38ba8" : "#89b4fa"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
             text: root.micMuted ? "\udb80\udf6d" : "\udb80\udf6c"
             color: root.micMuted ? "#f38ba8" : "#a6e3a1"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
             text: root.btEnabled ? "\udb80\udcaf" : "\udb80\udcb2"
             color: root.btEnabled ? "#cba6f7" : "#a6adc8"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
 
         Text {
             id: brightText
-            text: `\udb80\udcdf ${root.brightPercent}%`
+            text: `\udb80\udcdf   ${root.brightPercent}%`
             color: "#f9e2af"
             font.pixelSize: 12
-            font.bold: true
+            font.bold: false
         }
     }
 

@@ -2,8 +2,8 @@ import QtQuick
 
 Rectangle {
     id: root
-    height: 24
-    width: 28
+    height: 32
+    width: 32
     radius: 6
     color: menuOpen ? "#f38ba8" : (powerMouse.containsMouse ? "#45475a" : "#313244")
 
@@ -13,7 +13,7 @@ Rectangle {
         anchors.centerIn: parent
         text: "\udb81\udc25" // Ikon Power (  )
         color: root.menuOpen ? "#1e1e2e" : "#f38ba8"
-        font.pixelSize: 13
+        font.pixelSize: 18
         font.bold: true
     }
 
