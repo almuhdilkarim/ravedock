@@ -101,7 +101,7 @@ Variants {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Quickshell.execDetached(["/bin/bash", Quickshell.env("HOME") + "/.config/quickshell/ravebar/scripting/systmenu"])
+                            onClicked: Quickshell.execDetached(["/bin/bash", Quickshell.env("HOME") + "/.config/quickshell/ravebars/scripting/systmenu"])
                         }
                     }
 
