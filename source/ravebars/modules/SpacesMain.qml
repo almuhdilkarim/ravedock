@@ -19,7 +19,7 @@ Repeater {
             text: modelData.id
             color: modelData.active ? "#1e1e2e" : "#cdd6f4"
             font.bold: modelData.active
-            font.pixelSize: 12
+            font.pixelSize: 11
         }
 
         MouseArea {
