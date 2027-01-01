@@ -1,0 +1,7 @@
+#!/bin/env bash
+
+path=$(pwd)
+
+mkdir -p "$HOME/.config/quickshell"
+
+cp -fr "${path}/source/"* "$HOME/.config/quickshell/" 
