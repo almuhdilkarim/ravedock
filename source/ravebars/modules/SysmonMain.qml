@@ -10,48 +10,57 @@ Rectangle {
     radius: 6
     color: "#313244"
 
-    property string netSpeed: "0K/s"
+    // Konfigurasi tampilan terpusat
+    readonly property int iconSize: 15
+    readonly property int labelSize: 12
+
+    // State data sistem
+    property string netIcon: "\udb83\udc9c"
+    property string netText: "down"
     property int cpuUsage: 0
     property int ramUsage: 0
     property int cpuTemp: 0
 
+    // State kalkulasi CPU
     property real prevIdle: 0
     property real prevTotal: 0
-    property real prevRx: 0
-    property real prevTx: 0
 
+    // State baterai (UPower)
     readonly property var battery: UPower.displayDevice
     readonly property int batPercent: battery ? Math.round(battery.percentage * 100) : -1
     readonly property bool batCharging: battery ? battery.state === UPowerDeviceState.Charging : false
 
-    function formatSpeed(bytesPerSec) {
-        if (bytesPerSec >= 1048576) return (bytesPerSec / 1048576).toFixed(1) + "M";
-        if (bytesPerSec >= 1024) return Math.round(bytesPerSec / 1024) + "K";
-        return Math.round(bytesPerSec) + "B";
+    // Helper: Figure space (\u2007) agar lebar 1 digit identik dengan 2 digit
+    function padNum(val) {
+        return val < 10 ? "\u2007" + val : "" + val;
     }
 
+    // Helper: Penentuan ikon baterai terpisah dari UI
+    function getBatteryIcon(percent, charging) {
+        const chargingIcons = ["\udb82\udc9c", "\udb80\udc86", "\udb80\udc88", "\udb80\udc89", "\udb80\udc8b", "\udb80\udc85"];
+        const normalIcons   = ["\udb80\udc83", "\udb80\udc7b", "\udb80\udc7d", "\udb80\udc7f", "\udb80\udc81", "\udb80\udc79"];
+        const idx = percent >= 95 ? 5 : Math.min(4, Math.floor(percent / 20));
+        return charging ? chargingIcons[idx] : normalIcons[idx];
+    }
+
+    // --- Data Sources ---
     FileView {
         id: statFile
         path: "/proc/stat"
         onLoaded: {
-            let line = text().split("\n")[0];
-            let parts = line.trim().split(/\s+/);
-            if (parts[0] === "cpu") {
-                let user = parseFloat(parts[1]), nice = parseFloat(parts[2]);
-                let sys = parseFloat(parts[3]), idle = parseFloat(parts[4]);
-                let iowait = parseFloat(parts[5]), irq = parseFloat(parts[6]);
-                let softirq = parseFloat(parts[7]);
+            const parts = text().split("\n")[0].trim().split(/\s+/);
+            if (parts[0] !== "cpu") return;
 
-                let total = user + nice + sys + idle + iowait + irq + softirq;
-                let diffIdle = idle - root.prevIdle;
-                let diffTotal = total - root.prevTotal;
+            const idle = parseFloat(parts[4]);
+            const total = parts.slice(1, 8).reduce((sum, val) => sum + parseFloat(val), 0);
 
-                if (root.prevTotal > 0 && diffTotal > 0) {
-                    root.cpuUsage = Math.round(((diffTotal - diffIdle) / diffTotal) * 100);
-                }
-                root.prevIdle = idle;
-                root.prevTotal = total;
+            if (root.prevTotal > 0 && total > root.prevTotal) {
+                const diffTotal = total - root.prevTotal;
+                const diffIdle = idle - root.prevIdle;
+                root.cpuUsage = Math.round(((diffTotal - diffIdle) / diffTotal) * 100);
             }
+            root.prevIdle = idle;
+            root.prevTotal = total;
         }
     }
 
@@ -59,40 +68,38 @@ Rectangle {
         id: memFile
         path: "/proc/meminfo"
         onLoaded: {
-            let lines = text().split("\n");
             let total = 0, avail = 0;
-            for (let i = 0; i < lines.length; i++) {
-                if (lines[i].startsWith("MemTotal:")) total = parseInt(lines[i].split(/\s+/)[1]);
-                else if (lines[i].startsWith("MemAvailable:")) avail = parseInt(lines[i].split(/\s+/)[1]);
+            for (const line of text().split("\n")) {
+                if (line.startsWith("MemTotal:")) total = parseInt(line.split(/\s+/)[1]);
+                else if (line.startsWith("MemAvailable:")) avail = parseInt(line.split(/\s+/)[1]);
             }
-            if (total > 0) {
-                root.ramUsage = Math.round(((total - avail) / total) * 100);
-            }
+            if (total > 0) root.ramUsage = Math.round(((total - avail) / total) * 100);
         }
     }
 
     FileView {
-        id: netFile
-        path: "/proc/net/dev"
+        id: routeFile
+        path: "/proc/net/route"
         onLoaded: {
-            let lines = text().split("\n");
-            let rx = 0, tx = 0;
-            for (let i = 2; i < lines.length; i++) {
-                let line = lines[i].trim();
-                if (!line || line.startsWith("lo:") || line.startsWith("veth") || line.startsWith("docker")) continue;
-                let parts = line.replace(":", " ").trim().split(/\s+/);
-                if (parts.length >= 10) {
-                    rx += parseFloat(parts[1]);
-                    tx += parseFloat(parts[9]);
-                }
+            const defaultRoute = text().split("\n").slice(1)
+                .map(line => line.trim().split(/\s+/))
+                .find(parts => parts.length >= 2 && parts[1] === "00000000");
+
+            const iface = defaultRoute ? defaultRoute[0] : "";
+
+            if (iface.startsWith("wl")) {
+                root.netIcon = "\udb81\udda9";
+                root.netText = "wifi";
+            } else if (iface.startsWith("en") || iface.startsWith("eth")) {
+                root.netIcon = "\udb80\ude00";
+                root.netText = "wire";
+            } else if (iface !== "") {
+                root.netIcon = "\udb80\ude00";
+                root.netText = iface;
+            } else {
+                root.netIcon = "\udb83\udc9c";
+                root.netText = "down";
             }
-            if (root.prevRx > 0) {
-                let down = (rx - root.prevRx) / 2;
-                let up = (tx - root.prevTx) / 2;
-                root.netSpeed = `↓${formatSpeed(down)} ↑${formatSpeed(up)}`;
-            }
-            root.prevRx = rx;
-            root.prevTx = tx;
         }
     }
 
@@ -100,7 +107,7 @@ Rectangle {
         id: tempFile
         path: "/sys/class/thermal/thermal_zone0/temp"
         onLoaded: {
-            let raw = parseInt(text().trim());
+            const raw = parseInt(text().trim());
             if (!isNaN(raw)) root.cpuTemp = Math.round(raw / 1000);
         }
     }
@@ -110,75 +117,81 @@ Rectangle {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            statFile.reload();
-            memFile.reload();
-            netFile.reload();
-            tempFile.reload();
-        }
+        onTriggered: [statFile, memFile, routeFile, tempFile].forEach(f => f.reload())
     }
 
+    // --- Layout Utama (Data-Driven Repeater) ---
     Row {
         id: statsRow
         anchors.centerIn: parent
         spacing: 16
 
-        Text {
-            text: `${root.netSpeed}`
-            color: "#89dceb"
-            font.pixelSize: 12
-            font.bold: true
-        }
+        Repeater {
+            model: [
+                {
+                    icon: root.netIcon,
+                    label: root.netText,
+                    color: root.netText === "down" ? "#f38ba8" : "#89dceb",
+                    bold: true,
+                    tabular: false,
+                    show: true
+                },
+                {
+                    icon: "",
+                    label: `${root.padNum(root.cpuUsage)}%`,
+                    color: root.cpuUsage > 80 ? "#f38ba8" : "#89b4fa",
+                    bold: false,
+                    tabular: true,
+                    show: true
+                },
+                {
+                    icon: "",
+                    label: `${root.padNum(root.cpuTemp)}°C`,
+                    color: root.cpuTemp > 80 ? "#f38ba8" : "#fab387",
+                    bold: false,
+                    tabular: true,
+                    show: true
+                },
+                {
+                    icon: "",
+                    label: `${root.padNum(root.ramUsage)}%`,
+                    color: root.ramUsage > 85 ? "#f38ba8" : "#cba6f7",
+                    bold: false,
+                    tabular: true,
+                    show: true
+                },
+                {
+                    icon: root.getBatteryIcon(root.batPercent, root.batCharging),
+                    label: `${root.padNum(root.batPercent)}%`,
+                    color: root.batCharging ? "#a6e3a1" : (root.batPercent <= 20 ? "#f38ba8" : "#f9e2af"),
+                    bold: false,
+                    tabular: true,
+                    show: root.batPercent >= 0
+                }
+            ]
 
-        Text {
-            text: `   ${root.cpuUsage}%`
-            color: root.cpuUsage > 80 ? "#f38ba8" : "#89b4fa"
-            font.pixelSize: 12
-            font.bold: false
-        }
+            delegate: Row {
+                required property var modelData
+                visible: modelData.show
+                spacing: 6
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-        Text {
-            text: `  ${root.cpuTemp}°C`
-            color: root.cpuTemp > 80 ? "#f38ba8" : "#fab387"
-            font.pixelSize: 12
-            font.bold: false
-        }
-
-        Text {
-            text: `    ${root.ramUsage}%`
-            color: root.ramUsage > 85 ? "#f38ba8" : "#cba6f7"
-            font.pixelSize: 12
-            font.bold: false
-        }
-
-        Text {
-            visible: root.batPercent >= 0
-            text: {
-                let p = root.batPercent;
-                let icon = "";
-
-                if (root.batCharging) {
-                    if (p >= 95)      icon = "\udb80\udc85"; //    Charging 100%
-                    else if (p >= 80) icon = "\udb80\udc8b"; //    Charging 80-94%
-                    else if (p >= 60) icon = "\udb80\udc89"; //    Charging 60-79%
-                    else if (p >= 40) icon = "\udb80\udc88"; //    Charging 40-59%
-                    else if (p >= 20) icon = "\udb80\udc86"; //    Charging 20-39%
-                    else              icon = "\udb82\udc9c"; //    Charging < 20%
-                } else {
-                    // Ikon saat TIDAK CHARGING (berbeda tiap persentase)
-                    if (p >= 95)      icon = "\udb80\udc79"; //    Full 95-100%
-                    else if (p >= 80) icon = "\udb80\udc81"; //    80-94%
-                    else if (p >= 60) icon = "\udb80\udc7f"; //    60-79%
-                    else if (p >= 40) icon = "\udb80\udc7d"; //    40-59%
-                    else if (p >= 20) icon = "\udb80\udc7b"; //    20-39%
-                    else              icon = "\udb80\udc83"; //    Alert < 20%
+                Text {
+                    text: modelData.icon
+                    color: modelData.color
+                    font.pixelSize: root.iconSize
+                    anchors.verticalCenter: parent.verticalCenter
                 }
 
-                return `${icon}   ${p}%`;
+                Text {
+                    text: modelData.label
+                    color: modelData.color
+                    font.pixelSize: root.labelSize
+                    font.bold: modelData.bold
+                    font.features: modelData.tabular ? ({ "tnum": 1 }) : ({})
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
-            color: root.batCharging ? "#a6e3a1" : (root.batPercent <= 20 ? "#f38ba8" : "#f9e2af")
-            font.pixelSize: 12
-            font.bold: false
         }
     }
 }
