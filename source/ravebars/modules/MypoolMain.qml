@@ -1,6 +1,6 @@
 import QtQuick
-import Quickshell.Io
-import QtQuick.Layouts
+import Quickshell
+
 
 // 1. Launcher Wofi
 Rectangle {
