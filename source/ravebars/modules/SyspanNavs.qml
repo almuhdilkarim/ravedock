@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Bluetooth
 import QtQuick
 import QtQuick.Layouts
+
 PanelWindow {
     id : root
     required property var targetSyspan

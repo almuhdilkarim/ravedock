@@ -34,8 +34,6 @@ Variants {
                     right: 3
                 }
 
-             
-
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 12
@@ -50,7 +48,6 @@ Variants {
                         TunedsMain {} // 1. Tuned Profiles
                     }
 
-    
                     // ===== spacer
                     Item { Layout.fillWidth: true }
 
