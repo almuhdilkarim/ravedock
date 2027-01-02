@@ -200,7 +200,7 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.pendingAction ? `Yakin ingin ${root.pendingAction.label}?` : ""
+                    text: root.pendingAction ? `Do You Realy ${root.pendingAction.label}?` : ""
                     color: "#cdd6f4"
                     font.pixelSize: 12
                     font.bold: true
