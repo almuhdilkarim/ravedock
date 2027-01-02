@@ -1,10 +1,10 @@
 [
-    { "name": "firefox", "icon": "\uf269", "cmd": ["/usr/lib/firefox-developer-edition/firefox"] },
-    { "name": "chrome",  "icon": "\uf268", "cmd": ["flatpak run --branch=stable --arch=x86_64 --command=/app/bin/chrome --file-forwarding com.google.Chrome @@u %U @@"] },
-    { "name": "termius",    "icon": "\ue795", "cmd": ["flatpak run --branch=stable --arch=x86_64 --command=termius --file-forwarding com.termius.Termius @@u %U @@"] },
-    { "name": "secret",     "icon": "\uf084", "cmd": ["keepassxc %f"] },
-    { "name": "virtman",     "icon": "\uf233", "cmd": ["virt-manager"] },
-    { "name": "obsidian",     "icon": "\uf249", "cmd": ["flatpak run md.obsidian.Obsidian"] },
-    { "name": "fileman",     "icon": "\udb80\ude4b", "cmd": ["luciole"] },
-    { "name": "music",     "icon": "\udb80\udf86", "cmd": ["amberol"] }
+    { "name": "firefox",  "icon": "\uf269", "cmd": ["/usr/lib/firefox-developer-edition/firefox"] },
+    { "name": "chrome",   "icon": "\uf268", "cmd": ["flatpak", "run", "--branch=stable", "--arch=x86_64", "--command=/app/bin/chrome", "--file-forwarding", "com.google.Chrome", "@@u", "%U", "@@"] },
+    { "name": "termius",  "icon": "\ue795", "cmd": ["flatpak", "run", "--branch=stable", "--arch=x86_64", "--command=termius", "--file-forwarding", "com.termius.Termius", "@@u", "%U", "@@"] },
+    { "name": "secret",   "icon": "\uf084", "cmd": ["keepassxc %f"] },
+    { "name": "virtman",  "icon": "\uf233", "cmd": ["virt-manager"] },
+    { "name": "obsidian", "icon": "\uf249", "cmd": ["/usr/bin/flatpak", "run", "md.obsidian.Obsidian"] },
+    { "name": "fileman",  "icon": "\udb80\ude4b", "cmd": ["luciole"] },
+    { "name": "music",    "icon": "\udb80\udf86", "cmd": ["amberol"] }
 ]

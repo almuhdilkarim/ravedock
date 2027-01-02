@@ -110,7 +110,7 @@ PanelWindow {
                         icon: "\udb80\udf43",
                         color: "#f9e2af",
                         confirm: true,
-                        cmd: ["hyprctl", "dispatch", "exit"]
+                        cmd: ["sh", "-c", "hyprctl dispatch exit || loginctl terminate-session \"$XDG_SESSION_ID\""]
                     },
                     {
                         label: "Suspend",
